@@ -45,27 +45,17 @@ namespace WinPath
             const uint formatIndex = 12;
 
             DirectoryInfo userDirInfo = new DirectoryInfo(userBackupDirectory);
-            DirectoryInfo systemDirInfo = systemBackupDirectory is null
-                                            ? null
-                                            : new DirectoryInfo(systemBackupDirectory);
 
             if (!userDirInfo.Exists)
             {
                 Console.WriteLine("No backups found...");
                 return;
             }
-            //if (!systemDirInfo.Exists)
-            //{
-            // Will be implemented when system backups are supported.
-            //}
 
             FileInfo[] userDirFileInfo = userDirInfo.GetFiles();
-            FileInfo[] systemDirFileInfo = systemDirInfo?.GetFiles();
 
             FileInfo[] reversedUserList = userDirFileInfo.Reverse().ToArray();
-            FileInfo[] reversedSystemList = systemDirFileInfo?.Reverse().ToArray();
 
-            long temp; // For long.TryParse(..., out temp);
             string separator = "-----------------------------------------"; // Default separator.
             string spaces = string.Empty; // The number of spaces between `Filename` and `|`.
 
@@ -75,9 +65,8 @@ namespace WinPath
 
             if (userDirFileInfo.Length > 0)
             {
-                separator = string.Empty;
-                for (int i = 0; i < (userDirFileInfo[0].Name + " | " + DateTime.FromFileTime(long.Parse(userDirFileInfo[0].Name)).GetDateTimeFormats()[formatIndex]).Length; ++i)
-                    separator += '-';
+                string firstDate = userDirFileInfo[0].CreationTime.GetDateTimeFormats()[formatIndex];
+                separator = new string('-', userDirFileInfo[0].Name.Length + " | ".Length + firstDate.Length);
 
                 for (int i = 0; i < userDirFileInfo[0].Name.Length - "Filename".Length; ++i)
                     spaces += " ";
@@ -94,14 +83,7 @@ namespace WinPath
                         Console.WriteLine(
                             backupFile.Name
                                 + " | "
-                                + (
-                                    long.TryParse(
-                                        backupFile.Name,
-                                        out temp
-                                    )
-                                        ? DateTime.FromFileTime(temp).GetDateTimeFormats()[formatIndex]
-                                        : "<Parsing error>"
-                                  )
+                                + backupFile.CreationTime.GetDateTimeFormats()[formatIndex]
                         );
 
                     Console.WriteLine(separator + Console.Out.NewLine);
@@ -110,24 +92,6 @@ namespace WinPath
                     Console.WriteLine("Filename | Date of creation");
                     Console.WriteLine(separator);
 
-                    /*
-                    if (systemDirFileInfo is not null)
-                    {
-                        foreach (FileInfo backupFile in systemDirFileInfo)
-                            Console.WriteLine(
-                                backupFile.Name
-                                    + " | "
-                                    + (
-                                        long.TryParse(
-                                            backupFile.Name,
-                                            out temp
-                                        )
-                                            ? DateTime.FromFileTime(temp).GetDateTimeFormats()[formatIndex]
-                                            : "<Parsing error>"
-                                      )
-                            );
-                    }
-                    else*/
                     Console.WriteLine("System backups not yet supported by the API.");
                     Console.WriteLine(separator);
                     break;
@@ -154,14 +118,7 @@ namespace WinPath
                                 Console.WriteLine(
                                     reversedUserList[i].Name
                                         + " | "
-                                        + (
-                                            long.TryParse(
-                                                reversedUserList[i].Name,
-                                                out temp
-                                            )
-                                                ? DateTime.FromFileTime(temp).GetDateTimeFormats()[formatIndex]
-                                                : "<Parsing error>"
-                                          )
+                                        + reversedUserList[i].CreationTime.GetDateTimeFormats()[formatIndex]
                                 );
                             }
                             catch (IndexOutOfRangeException) { break; }
@@ -173,28 +130,6 @@ namespace WinPath
                         Console.WriteLine("Filename | Date of creation");
                         Console.WriteLine(separator);
 
-                        /*
-                        if (reversedSystemList is not null)
-                            for (int i = 0; i < range; ++i)
-                            {
-                                try
-                                {
-                                    Console.WriteLine(
-                                        reversedSystemList[i].Name
-                                            + " | "
-                                            + (
-                                                long.TryParse(
-                                                    reversedSystemList[i].Name,
-                                                    out temp
-                                                )
-                                                    ? DateTime.FromFileTime(temp).GetDateTimeFormats()[formatIndex]
-                                                    : "<Parsing error>"
-                                              )
-                                    );
-                                }
-                                catch (IndexOutOfRangeException) { break; }
-                            }
-                        else*/
                         Console.WriteLine("System backups not yet supported by the API.");
 
                         Console.WriteLine(separator);
